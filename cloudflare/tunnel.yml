@@ -1,0 +1,10 @@
+# Cloudflare Tunnel configuration
+# Replace TUNNEL_ID and your domain after running: cloudflared tunnel create wealth-reader
+
+tunnel: TUNNEL_ID_HERE
+credentials-file: /home/tester/.cloudflared/TUNNEL_ID_HERE.json
+
+ingress:
+  - hostname: reader.yourdomain.com
+    service: http://localhost:7842
+  - service: http_status:404

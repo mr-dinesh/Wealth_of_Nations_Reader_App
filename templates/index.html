@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Wealth of Nations — Reader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Reset & Root ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --parchment:      #FAF7F2;
+      --parchment-dark: #F2EDE4;
+      --parchment-mid:  #EDE6DA;
+      --ink:            #1a1a1a;
+      --ink-mid:        #3d3530;
+      --ink-light:      #7a6e66;
+      --ink-faint:      #b5a99e;
+      --amber:          #D4820A;
+      --amber-light:    #F5E6C8;
+      --amber-glow:     rgba(212, 130, 10, 0.12);
+      --sidebar-w:      268px;
+      --panel-w:        400px;
+      --sidebar-bg:     #1e1a17;
+      --sidebar-text:   #c8bfb4;
+      --sidebar-active: #F5E6C8;
+      --serif:          'Lora', Georgia, serif;
+      --display:        'Playfair Display', Georgia, serif;
+      --garamond:       'EB Garamond', Georgia, serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--sidebar-bg);
+      color: var(--ink);
+      font-family: var(--serif);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── App Shell ───────────────────────────────────────────────── */
+    #app {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Left Sidebar ─────────────────────────────────────────────── */
+    #sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      position: relative;
+      z-index: 10;
+    }
+
+    #sidebar-header {
+      padding: 28px 22px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      flex-shrink: 0;
+    }
+
+    #sidebar-header .eyebrow {
+      font-family: var(--serif);
+      font-size: 10px;
+      font-style: italic;
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    #sidebar-header h1 {
+      font-family: var(--display);
+      font-size: 16px;
+      font-weight: 700;
+      color: #ede6da;
+      line-height: 1.3;
+    }
+
+    #sidebar-header .author {
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--ink-faint);
+      font-style: italic;
+      font-family: var(--serif);
+    }
+
+    #sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 0 24px;
+    }
+
+    #sidebar-nav::-webkit-scrollbar { width: 4px; }
+    #sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+    #sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+
+    .book-group { margin-bottom: 4px; }
+
+    .book-label {
+      padding: 10px 22px 5px;
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.28);
+      font-family: var(--serif);
+      font-weight: 600;
+      cursor: default;
+    }
+
+    .chapter-item {
+      display: block;
+      padding: 7px 22px 7px 26px;
+      font-size: 12.5px;
+      color: var(--sidebar-text);
+      cursor: pointer;
+      line-height: 1.45;
+      transition: background 0.15s, color 0.15s;
+      border-left: 2px solid transparent;
+      position: relative;
+    }
+
+    .chapter-item:hover {
+      background: rgba(255,255,255,0.05);
+      color: #ede6da;
+    }
+
+    .chapter-item.active {
+      background: rgba(212,130,10,0.14);
+      color: var(--sidebar-active);
+      border-left-color: var(--amber);
+    }
+
+    .chapter-item .ch-num {
+      font-size: 10px;
+      color: var(--amber);
+      font-style: italic;
+      display: block;
+      margin-bottom: 1px;
+    }
+
+    /* ── Reading Area (Center) ────────────────────────────────────── */
+    #reading-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--parchment);
+      overflow: hidden;
+      position: relative;
+      transition: margin-right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #reading-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 52px 64px 80px;
+    }
+
+    #reading-scroll::-webkit-scrollbar { width: 6px; }
+    #reading-scroll::-webkit-scrollbar-track { background: transparent; }
+    #reading-scroll::-webkit-scrollbar-thumb { background: var(--parchment-mid); border-radius: 3px; }
+
+    #chapter-header {
+      margin-bottom: 44px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--parchment-mid);
+    }
+
+    #chapter-header .book-tag {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--amber);
+      font-family: var(--serif);
+      font-style: italic;
+      margin-bottom: 10px;
+    }
+
+    #chapter-header h2 {
+      font-family: var(--display);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      max-width: 540px;
+    }
+
+    #chapter-header .ch-subtitle {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--ink-light);
+      font-style: italic;
+      font-family: var(--serif);
+    }
+
+    /* Welcome screen */
+    #welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      text-align: center;
+      padding: 40px;
+      opacity: 1;
+      transition: opacity 0.3s;
+    }
+
+    #welcome .welcome-ornament {
+      font-size: 48px;
+      margin-bottom: 24px;
+      opacity: 0.18;
+      user-select: none;
+    }
+
+    #welcome h2 {
+      font-family: var(--display);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 12px;
+      font-style: italic;
+    }
+
+    #welcome p {
+      font-size: 15px;
+      color: var(--ink-light);
+      line-height: 1.7;
+      max-width: 340px;
+      font-family: var(--serif);
+    }
+
+    /* Paragraphs */
+    .paragraph {
+      font-family: var(--garamond);
+      font-size: 17.5px;
+      line-height: 1.85;
+      color: var(--ink-mid);
+      margin-bottom: 1.5em;
+      padding: 10px 14px 10px 16px;
+      border-left: 3px solid transparent;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s;
+      position: relative;
+    }
+
+    .paragraph:hover {
+      background: rgba(212, 130, 10, 0.05);
+      border-left-color: rgba(212, 130, 10, 0.3);
+    }
+
+    .paragraph.selected {
+      background: var(--amber-glow);
+      border-left-color: var(--amber);
+    }
+
+    .paragraph .para-num {
+      position: absolute;
+      top: 12px;
+      left: -28px;
+      font-size: 10px;
+      color: var(--ink-faint);
+      font-family: var(--serif);
+      opacity: 0;
+      transition: opacity 0.2s;
+      user-select: none;
+    }
+
+    .paragraph:hover .para-num,
+    .paragraph.selected .para-num {
+      opacity: 1;
+    }
+
+    /* Loading skeleton */
+    .skeleton-line {
+      height: 16px;
+      background: linear-gradient(90deg, var(--parchment-mid) 25%, var(--parchment-dark) 50%, var(--parchment-mid) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 3px;
+      margin-bottom: 12px;
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    /* ── Right Q&A Panel ──────────────────────────────────────────── */
+    #qa-panel {
+      width: var(--panel-w);
+      min-width: var(--panel-w);
+      background: #fff;
+      border-left: 1px solid var(--parchment-mid);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: -8px 0 32px rgba(0,0,0,0.08);
+      position: relative;
+    }
+
+    #qa-panel.open {
+      transform: translateX(0);
+    }
+
+    #qa-panel-header {
+      padding: 18px 20px 16px;
+      border-bottom: 1px solid var(--parchment-mid);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--parchment);
+      flex-shrink: 0;
+    }
+
+    #qa-panel-header .panel-title {
+      font-family: var(--serif);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      font-style: italic;
+    }
+
+    #close-panel {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--parchment-mid);
+      background: transparent;
+      color: var(--ink-light);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+      line-height: 1;
+    }
+
+    #close-panel:hover {
+      background: var(--parchment-mid);
+      color: var(--ink);
+    }
+
+    #qa-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    #qa-scroll::-webkit-scrollbar { width: 4px; }
+    #qa-scroll::-webkit-scrollbar-thumb { background: var(--parchment-mid); border-radius: 2px; }
+
+    /* Summarize button */
+    #summarize-btn {
+      width: 100%;
+      padding: 10px 16px;
+      background: var(--parchment);
+      border: 1px solid var(--parchment-mid);
+      border-radius: 6px;
+      font-family: var(--serif);
+      font-size: 12.5px;
+      font-style: italic;
+      color: var(--ink-mid);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, border-color 0.15s;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #summarize-btn:hover {
+      background: var(--amber-light);
+      border-color: rgba(212,130,10,0.4);
+      color: var(--ink);
+    }
+
+    #summarize-btn .btn-icon {
+      font-size: 14px;
+      opacity: 0.6;
+    }
+
+    /* Selected paragraph quote */
+    #selected-quote {
+      background: var(--parchment);
+      border-left: 3px solid var(--amber);
+      border-radius: 0 4px 4px 0;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      font-family: var(--garamond);
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--ink-mid);
+      font-style: italic;
+      max-height: 160px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #selected-quote::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 40px;
+      background: linear-gradient(transparent, var(--parchment));
+    }
+
+    /* Question input area */
+    #question-area {
+      margin-bottom: 20px;
+    }
+
+    #question-area label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      font-family: var(--serif);
+      margin-bottom: 8px;
+    }
+
+    #question-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--parchment-mid);
+      border-radius: 6px;
+      font-family: var(--serif);
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--parchment);
+      resize: none;
+      min-height: 72px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      line-height: 1.5;
+    }
+
+    #question-input:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(212,130,10,0.1);
+    }
+
+    #ask-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px 16px;
+      background: var(--amber);
+      border: none;
+      border-radius: 6px;
+      font-family: var(--serif);
+      font-size: 13.5px;
+      font-style: italic;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      letter-spacing: 0.02em;
+    }
+
+    #ask-btn:hover { background: #b86e06; }
+    #ask-btn:active { transform: scale(0.98); }
+    #ask-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Answer area */
+    #answer-area {
+      border-top: 1px solid var(--parchment-mid);
+      padding-top: 18px;
+      margin-top: 4px;
+      min-height: 60px;
+    }
+
+    #answer-area .answer-label {
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--amber);
+      font-family: var(--serif);
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+
+    #answer-text {
+      font-family: var(--serif);
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--ink-mid);
+    }
+
+    #answer-text b { color: var(--ink); font-weight: 600; }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--parchment-mid);
+      border-top-color: var(--amber);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-msg {
+      font-family: var(--serif);
+      font-size: 13px;
+      font-style: italic;
+      color: var(--ink-faint);
+      display: flex;
+      align-items: center;
+    }
+
+    /* Divider ornament */
+    .ornament {
+      text-align: center;
+      color: var(--amber);
+      font-size: 14px;
+      opacity: 0.5;
+      margin: 8px 0 16px;
+      letter-spacing: 6px;
+      user-select: none;
+    }
+
+    /* Empty panel state */
+    #qa-empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--ink-faint);
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 13.5px;
+      line-height: 1.7;
+    }
+
+    #qa-empty .empty-icon {
+      font-size: 28px;
+      opacity: 0.3;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    /* Responsive touch: hide para nums at narrow widths */
+    @media (max-width: 900px) {
+      #reading-scroll { padding: 36px 36px 60px; }
+      .paragraph .para-num { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── LEFT SIDEBAR ── -->
+  <aside id="sidebar">
+    <div id="sidebar-header">
+      <div class="eyebrow">Adam Smith · 1776</div>
+      <h1>The Wealth<br>of Nations</h1>
+      <div class="author">An Inquiry into the Nature and Causes</div>
+    </div>
+    <nav id="sidebar-nav">
+      <div id="chapter-list">
+        <!-- populated by JS -->
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ── CENTER READING AREA ── -->
+  <main id="reading-area">
+    <div id="reading-scroll">
+      <div id="welcome">
+        <div class="welcome-ornament">❧</div>
+        <h2>Begin Reading</h2>
+        <p>Select a chapter from the left to start reading. Click any paragraph to ask questions or explore ideas with AI.</p>
+      </div>
+      <div id="chapter-content" style="display:none;">
+        <div id="chapter-header">
+          <div class="book-tag" id="ch-book-tag"></div>
+          <h2 id="ch-title"></h2>
+        </div>
+        <div id="paragraphs-container"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ── RIGHT Q&A PANEL ── -->
+  <aside id="qa-panel">
+    <div id="qa-panel-header">
+      <span class="panel-title">Ask &amp; Explore</span>
+      <button id="close-panel" title="Close panel">×</button>
+    </div>
+    <div id="qa-scroll">
+
+      <!-- Empty / no paragraph selected -->
+      <div id="qa-empty">
+        <span class="empty-icon">¶</span>
+        Click a paragraph in the reader to ask questions about it.
+      </div>
+
+      <!-- Paragraph-selected state (hidden until para clicked) -->
+      <div id="qa-active" style="display:none;">
+        <button id="summarize-btn">
+          <span class="btn-icon">∑</span>
+          Summarize this chapter
+        </button>
+
+        <div id="selected-quote"></div>
+
+        <div class="ornament">· · ·</div>
+
+        <div id="question-area">
+          <label for="question-input">Your question</label>
+          <textarea id="question-input" placeholder="What does Smith mean here? Why does this matter?" rows="3"></textarea>
+          <button id="ask-btn">Ask →</button>
+        </div>
+
+        <div id="answer-area" style="display:none;">
+          <div class="answer-label">Response</div>
+          <div id="answer-text"></div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+</div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────
+  let chapters = [];
+  let currentChapter = null;
+  let selectedParaIdx = null;
+
+  // ── DOM refs ───────────────────────────────────────────────────────
+  const chapterList    = document.getElementById('chapter-list');
+  const welcome        = document.getElementById('welcome');
+  const chapterContent = document.getElementById('chapter-content');
+  const chBookTag      = document.getElementById('ch-book-tag');
+  const chTitle        = document.getElementById('ch-title');
+  const parasContainer = document.getElementById('paragraphs-container');
+  const qaPanel        = document.getElementById('qa-panel');
+  const qaEmpty        = document.getElementById('qa-empty');
+  const qaActive       = document.getElementById('qa-active');
+  const selectedQuote  = document.getElementById('selected-quote');
+  const questionInput  = document.getElementById('question-input');
+  const askBtn         = document.getElementById('ask-btn');
+  const answerArea     = document.getElementById('answer-area');
+  const answerText     = document.getElementById('answer-text');
+  const summarizeBtn   = document.getElementById('summarize-btn');
+  const closePanel     = document.getElementById('close-panel');
+  const readingScroll  = document.getElementById('reading-scroll');
+
+  // ── Utilities ─────────────────────────────────────────────────────
+  function renderMarkdown(text) {
+    return text
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/\n/g, '<br>');
+  }
+
+  function showSpinner(container, msg = 'Thinking…') {
+    container.innerHTML = `<div class="loading-msg"><span class="spinner"></span>${msg}</div>`;
+  }
+
+  // ── Sidebar ───────────────────────────────────────────────────────
+  async function loadChapters() {
+    const res = await fetch('/api/chapters');
+    chapters = await res.json();
+
+    // Group by book
+    const groups = {};
+    chapters.forEach(ch => {
+      const book = ch.book || 'Introduction';
+      if (!groups[book]) groups[book] = [];
+      groups[book].push(ch);
+    });
+
+    chapterList.innerHTML = '';
+    Object.entries(groups).forEach(([book, chs]) => {
+      const group = document.createElement('div');
+      group.className = 'book-group';
+
+      const label = document.createElement('div');
+      label.className = 'book-label';
+      label.textContent = book === 'Introduction' ? 'Preface' : book.replace('.', '');
+      group.appendChild(label);
+
+      chs.forEach(ch => {
+        const item = document.createElement('div');
+        item.className = 'chapter-item';
+        item.dataset.id = ch.id;
+
+        const numEl = document.createElement('span');
+        numEl.className = 'ch-num';
+        // Extract roman numeral from title
+        const romanMatch = ch.title.match(/CHAPTER ([IVX]+)/);
+        numEl.textContent = romanMatch ? `Ch. ${romanMatch[1]}` : '—';
+
+        const titleEl = document.createElement('span');
+        // Use short_title if available, otherwise derive from title
+        let displayTitle = ch.short_title || ch.title;
+        // Title case for display
+        displayTitle = displayTitle.replace(/\b(\w)/g, c => c.toUpperCase())
+                                   .replace(/\bOf\b/g, 'of')
+                                   .replace(/\bThe\b/g, 'the')
+                                   .replace(/\bAnd\b/g, 'and')
+                                   .replace(/\bIn\b/g, 'in')
+                                   .replace(/^The\s/, 'The ');
+        if (displayTitle.length > 52) displayTitle = displayTitle.slice(0, 50) + '…';
+        titleEl.textContent = displayTitle;
+
+        item.appendChild(numEl);
+        item.appendChild(titleEl);
+        item.addEventListener('click', () => loadChapter(ch.id));
+        group.appendChild(item);
+      });
+
+      chapterList.appendChild(group);
+    });
+  }
+
+  // ── Chapter loading ───────────────────────────────────────────────
+  async function loadChapter(id) {
+    // Update sidebar active state
+    document.querySelectorAll('.chapter-item').forEach(el => {
+      el.classList.toggle('active', +el.dataset.id === id);
+    });
+
+    // Show skeleton loading
+    welcome.style.display = 'none';
+    chapterContent.style.display = 'block';
+    parasContainer.innerHTML = Array(8).fill(0).map((_, i) =>
+      `<div class="skeleton-line" style="width:${[95,88,92,70,97,85,78,93][i]}%;animation-delay:${i*0.06}s"></div>`
+    ).join('');
+    chBookTag.textContent = '';
+    chTitle.textContent = 'Loading…';
+
+    // Close Q&A panel
+    closeQAPanel();
+
+    const res = await fetch(`/api/chapter/${id}`);
+    const chapter = await res.json();
+    currentChapter = chapter;
+    selectedParaIdx = null;
+
+    // Render header
+    chBookTag.textContent = chapter.book === 'Introduction' ? 'Preface' : chapter.book;
+    chTitle.textContent = formatTitle(chapter.title);
+
+    // Render paragraphs
+    parasContainer.innerHTML = '';
+    chapter.paragraphs.forEach((text, idx) => {
+      const p = document.createElement('p');
+      p.className = 'paragraph';
+      p.dataset.index = idx;
+      p.textContent = text;
+
+      const num = document.createElement('span');
+      num.className = 'para-num';
+      num.textContent = idx + 1;
+      p.appendChild(num);
+
+      p.addEventListener('click', () => selectParagraph(idx, text));
+      parasContainer.appendChild(p);
+    });
+
+    // Scroll to top
+    readingScroll.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function formatTitle(raw) {
+    // "CHAPTER I. — OF THE DIVISION OF LABOUR" → "Chapter I — Of the Division of Labour"
+    return raw
+      .replace(/\bCHAPTER\b/g, 'Chapter')
+      .replace(/\bINTRODUCTION AND PLAN OF THE WORK\b/gi, 'Introduction and Plan of the Work')
+      .replace(/\b([A-Z]{2,})\b/g, w => w[0] + w.slice(1).toLowerCase())
+      .replace(/\b(Of|The|And|In|At|To|A|An|For|With|By)\b/g, w => w.toLowerCase())
+      .replace(/^(Of|The|And|In)/, w => w[0].toUpperCase() + w.slice(1));
+  }
+
+  // ── Paragraph selection ───────────────────────────────────────────
+  function selectParagraph(idx, text) {
+    // Deselect previous
+    document.querySelectorAll('.paragraph.selected').forEach(el => el.classList.remove('selected'));
+
+    // Select new
+    const el = document.querySelector(`.paragraph[data-index="${idx}"]`);
+    if (el) el.classList.add('selected');
+
+    selectedParaIdx = idx;
+
+    // Show quote (truncated)
+    const preview = text.length > 320 ? text.slice(0, 320) + '…' : text;
+    selectedQuote.textContent = preview;
+
+    // Reset Q&A
+    questionInput.value = '';
+    answerArea.style.display = 'none';
+    answerText.innerHTML = '';
+
+    // Show panel
+    qaEmpty.style.display = 'none';
+    qaActive.style.display = 'block';
+    qaPanel.classList.add('open');
+  }
+
+  function closeQAPanel() {
+    qaPanel.classList.remove('open');
+    document.querySelectorAll('.paragraph.selected').forEach(el => el.classList.remove('selected'));
+    selectedParaIdx = null;
+    setTimeout(() => {
+      qaEmpty.style.display = 'block';
+      qaActive.style.display = 'none';
+    }, 350);
+  }
+
+  closePanel.addEventListener('click', closeQAPanel);
+
+  // ── Ask question ──────────────────────────────────────────────────
+  askBtn.addEventListener('click', async () => {
+    const question = questionInput.value.trim();
+    if (!question || !currentChapter || selectedParaIdx === null) return;
+
+    askBtn.disabled = true;
+    answerArea.style.display = 'block';
+    showSpinner(answerText, 'Consulting the text…');
+
+    try {
+      const res = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chapter_id: currentChapter.id,
+          paragraph_index: selectedParaIdx,
+          question
+        })
+      });
+      const data = await res.json();
+      answerText.innerHTML = renderMarkdown(data.answer || data.error || 'No response.');
+    } catch (e) {
+      answerText.textContent = 'An error occurred. Please try again.';
+    } finally {
+      askBtn.disabled = false;
+    }
+  });
+
+  // Allow Ctrl+Enter / Cmd+Enter to submit
+  questionInput.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') askBtn.click();
+  });
+
+  // ── Summarize chapter ─────────────────────────────────────────────
+  summarizeBtn.addEventListener('click', async () => {
+    if (!currentChapter) return;
+
+    summarizeBtn.disabled = true;
+    answerArea.style.display = 'block';
+    showSpinner(answerText, 'Summarising chapter…');
+
+    try {
+      const res = await fetch('/api/summarize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chapter_id: currentChapter.id })
+      });
+      const data = await res.json();
+      answerText.innerHTML = renderMarkdown(data.summary || data.error || 'No response.');
+    } catch (e) {
+      answerText.textContent = 'An error occurred. Please try again.';
+    } finally {
+      summarizeBtn.disabled = false;
+    }
+  });
+
+  // ── Init ──────────────────────────────────────────────────────────
+  loadChapters();
+</script>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Building a Personal AI Reader for The Wealth of Nations — Vibecoding #4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lora:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:       #1a1a1a;
+      --ink-mid:   #3d3530;
+      --ink-light: #7a6e66;
+      --ink-faint: #b5a99e;
+      --amber:     #D4820A;
+      --bg:        #FAF7F2;
+      --bg-dark:   #F2EDE4;
+      --rule:      #EDE6DA;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink-mid);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ── */
+    header {
+      background: #1e1a17;
+      color: #c8bfb4;
+      padding: 0;
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 56px 32px 48px;
+    }
+
+    .series-tag {
+      font-family: 'Lora', serif;
+      font-size: 11px;
+      font-style: italic;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 900;
+      color: #ede6da;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+
+    .lede {
+      font-family: 'Lora', serif;
+      font-size: 15.5px;
+      font-style: italic;
+      color: #9a8e85;
+      line-height: 1.7;
+      max-width: 560px;
+    }
+
+    .byline {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px;
+      color: #6e6460;
+      font-family: 'Lora', serif;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .byline .date { color: var(--amber); }
+
+    /* ── Body ── */
+    article {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 64px 32px 120px;
+    }
+
+    h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 52px 0 16px;
+      line-height: 1.3;
+    }
+
+    h2:first-of-type { margin-top: 0; }
+
+    p { margin-bottom: 1.4em; }
+
+    p + p { text-indent: 1.5em; }
+    h2 + p { text-indent: 0; }
+
+    a {
+      color: var(--amber);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(212,130,10,0.3);
+      transition: border-color 0.15s;
+    }
+    a:hover { border-color: var(--amber); }
+
+    blockquote {
+      border-left: 3px solid var(--amber);
+      margin: 32px 0;
+      padding: 14px 20px;
+      background: var(--bg-dark);
+      border-radius: 0 4px 4px 0;
+      font-style: italic;
+      color: var(--ink-mid);
+      font-size: 17px;
+    }
+
+    /* Code / inline */
+    code {
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      background: var(--bg-dark);
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: var(--ink);
+      border: 1px solid var(--rule);
+    }
+
+    pre {
+      background: #1e1a17;
+      color: #c8bfb4;
+      padding: 20px 24px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 28px 0;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    /* Stack pills */
+    .stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0 32px;
+    }
+
+    .pill {
+      padding: 4px 12px;
+      background: var(--bg-dark);
+      border: 1px solid var(--rule);
+      border-radius: 20px;
+      font-family: 'Lora', serif;
+      font-size: 12px;
+      font-style: italic;
+      color: var(--ink-light);
+    }
+
+    /* Ornament divider */
+    .ornament {
+      text-align: center;
+      color: var(--amber);
+      font-size: 16px;
+      letter-spacing: 8px;
+      opacity: 0.45;
+      margin: 44px 0;
+      user-select: none;
+    }
+
+    /* Screenshot placeholder */
+    .screenshot {
+      background: var(--bg-dark);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 32px;
+      text-align: center;
+      margin: 32px 0;
+      font-style: italic;
+      color: var(--ink-faint);
+      font-size: 14px;
+    }
+
+    /* Footer */
+    footer {
+      background: #1e1a17;
+      color: #6e6460;
+      text-align: center;
+      padding: 32px;
+      font-family: 'Lora', serif;
+      font-size: 12px;
+      font-style: italic;
+    }
+
+    footer a { color: var(--amber); border-color: transparent; }
+
+    /* Read button */
+    .cta {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 12px 24px;
+      background: var(--amber);
+      color: #fff;
+      border-radius: 6px;
+      font-family: 'Lora', serif;
+      font-size: 14px;
+      font-style: italic;
+      border: none;
+      text-decoration: none;
+    }
+    .cta:hover { background: #b86e06; border-color: transparent; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <span class="series-tag">Vibecoding — Project #4</span>
+    <h1>Building a Personal AI Reader<br>for The Wealth of Nations</h1>
+    <p class="lede">How I used Claude Code to build a book reader where you can click any paragraph and ask Gemini questions about it — in an afternoon.</p>
+    <div class="byline">
+      <span>Dinesh</span>
+      <span class="date">April 2026</span>
+      <span>~8 min read</span>
+    </div>
+  </div>
+</header>
+
+<article>
+
+  <h2>The Spark</h2>
+
+  <p>I've been meaning to read Adam Smith's <em>The Wealth of Nations</em> for years. It sits in the cultural background of every economics conversation — the invisible hand, the division of labour, the theory of wages — but the full 900-page text is dense and I kept bouncing off it.</p>
+
+  <p>Then I saw <a href="https://x.com/karpathy/status/1886192184808149383" target="_blank">Andrej Karpathy's tweet</a> about building a focused LLM reading tool. The idea clicked: what if I could read the book and ask questions <em>in context</em> — not "what does Adam Smith say about wages" in a general ChatGPT query, but "explain this specific paragraph, in the context of this chapter I'm reading right now"?</p>
+
+  <p>That's the whole product. A reader where every paragraph is a prompt waiting to happen.</p>
+
+  <div class="ornament">· · ·</div>
+
+  <h2>The Stack</h2>
+
+  <div class="stack">
+    <span class="pill">Python 3 + Flask</span>
+    <span class="pill">Google Gemini 2.0 Flash</span>
+    <span class="pill">Project Gutenberg (public domain text)</span>
+    <span class="pill">Vanilla HTML/CSS/JS</span>
+    <span class="pill">Cloudflare Tunnel</span>
+  </div>
+
+  <p>Nothing exotic. Flask because it gets out of your way. Gemini 2.0 Flash because it's fast and cheap for a personal tool with a large context window — the full chapter goes in with every question. The frontend is pure vanilla JS; no framework overhead for a single-page reader.</p>
+
+  <h2>How It Works</h2>
+
+  <p>The backend is three API routes:</p>
+
+  <pre><code>GET  /api/chapter/&lt;id&gt;     # returns chapter text as JSON
+POST /api/ask              # paragraph Q&A
+POST /api/summarize        # full chapter summary</code></pre>
+
+  <p>The context window for each question is deliberately generous: the full chapter text (up to ~12,000 characters), the specific paragraph selected, and the user's question. This means Gemini can see <em>why</em> a passage says what it says — it has the full argument around it.</p>
+
+  <blockquote>
+    "The annual labour of every nation is the fund which originally supplies it with all the necessaries and conveniencies of life…"
+    <br><br>
+    I clicked that opening sentence and asked: <em>what is Smith actually claiming here, and why does he start with labour rather than land or capital?</em> The answer connected it to the physiocrats he was arguing against. That context would take hours to find manually.
+  </blockquote>
+
+  <p>The book text comes from <a href="https://www.gutenberg.org/ebooks/3300" target="_blank">Project Gutenberg</a> — public domain, plain text, free. A small parser splits it into 33 chapters and their constituent paragraphs, saved as a <code>book_data.json</code> file that loads at startup.</p>
+
+  <h2>The Frontend</h2>
+
+  <p>Three panels: a dark sidebar with the chapter list grouped by Book, a parchment-toned reading area, and a right-side Q&A panel that slides in when you click a paragraph.</p>
+
+  <p>The design leans into the editorial aesthetic of the subject matter — Playfair Display headings, EB Garamond body text, cream backgrounds, amber accents. It should feel like reading a well-designed book, not a SaaS dashboard.</p>
+
+  <p>The selected paragraph gets an amber left-border highlight. The Q&A panel shows the paragraph quoted at the top so you always remember what you asked about. Ctrl+Enter submits a question.</p>
+
+  <h2>Vibecoding the Build</h2>
+
+  <p>The whole thing was built using <strong>Claude Code</strong>, the Anthropic CLI tool, in a single session. I described the scope in a WhatsApp message to myself, uploaded the document, and typed <em>start</em>.</p>
+
+  <p>Claude Code handled the scaffolding, wrote the book parser, built both the Flask backend and the full frontend HTML in one shot, then swapped the LLM provider when I asked (Anthropic → Google), migrated to the new <code>google.genai</code> SDK when the old one threw deprecation warnings, and added auth and Cloudflare hosting — all from conversational prompts.</p>
+
+  <p>The only manual step was filling in the API key.</p>
+
+  <p>"Vibecoding" gets a bad reputation as a shortcut for sloppy work. But used well — with a clear scope, tight feedback loops, and genuine understanding of what's being built — it's closer to pair programming with a very fast typist who has read every library's documentation.</p>
+
+  <div class="ornament">· · ·</div>
+
+  <h2>What I Learned</h2>
+
+  <p>Adam Smith is more nuanced than his reputation. The "invisible hand" appears <em>once</em> in Book IV, almost in passing. The real meat is in Book I's theory of wages and Book V's surprisingly modern analysis of public expenditure and taxation. Having Gemini explain the historical context — mercantilism, physiocracy, the Navigation Acts — made it readable in a way it wasn't before.</p>
+
+  <p>And the tool worked. I've read further into this book in the past week than in the previous five years of good intentions.</p>
+
+  <h2>Try It</h2>
+
+  <p>The source is in the <a href="https://github.com" target="_blank">Vibecoding repo</a> alongside the other projects in this series. It's a personal tool — the live version is password-protected — but the code is straightforward to run locally.</p>
+
+  <pre><code>git clone https://github.com/your-repo/Vibecoding
+cd WealthOfNationsReader
+python3 -m venv venv &amp;&amp; source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # add your Google API key
+python3 parse_book.py  # one-time book parse
+python app.py          # → http://localhost:7842</code></pre>
+
+  <a href="/" class="cta">Open the Reader →</a>
+
+</article>
+
+<footer>
+  Part of the <strong>Vibecoding</strong> series · Built with Claude Code · April 2026
+</footer>
+
+</body>
+</html>
